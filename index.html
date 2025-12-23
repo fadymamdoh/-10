@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار علم نفس النمو - سيدي العارف</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --accent: #f1c40f;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .logo {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 1.2rem;
+            border: 2px solid var(--primary);
+            padding: 5px 10px;
+        }
+        #progress-bar {
+            text-align: center;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        .screen { display: none; }
+        .active { display: block; }
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .btn {
+            background: var(--secondary);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+        .btn:hover { background: var(--primary); }
+        .options { margin-top: 20px; }
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            text-align: right;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .option-btn:hover { background: #e9ecef; }
+        .correct { background: var(--success) !important; color: white; }
+        .wrong { background: var(--danger) !important; color: white; }
+        #explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e8f4fd;
+            border-right: 5px solid var(--secondary);
+            display: none;
+        }
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        #jump-btn { background: var(--accent); color: #000; }
+        
+        /* Modal Style */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        /* Certificate Style */
+        #certificate {
+            border: 10px double var(--primary);
+            padding: 40px;
+            text-align: center;
+            margin-top: 20px;
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div id="welcome-msg">أهلاً بك يا بطل</div>
+        <div class="logo">EL MANAHRY</div>
+    </header>
+
+    <div id="progress-bar"></div>
+
+    <div id="login-screen" class="screen active">
+        <h2>مرحباً بك في اختبار علم نفس النمو</h2>
+        <p>ادخل اسمك لتبدأ التحدي:</p>
+        <input type="text" id="username" placeholder="اسمك الجميل هنا...">
+        <button class="btn" onclick="startQuiz()">بدء الاختبار</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div id="question-container">
+            <h3 id="question-text"></h3>
+            <div class="options" id="options-container"></div>
+        </div>
+        
+        <div id="explanation"></div>
+
+        <div class="nav-btns">
+            <button class="btn" onclick="prevQuestion()">السابق</button>
+            <button class="btn" id="jump-btn" onclick="openJumpModal()">انتقال لسؤال</button>
+            <button class="btn" onclick="nextQuestion()">التالي</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>تم الانتهاء بنجاح!</h2>
+        <div id="final-stats"></div>
+        <div id="certificate">
+            <h3>شهادة نجاح</h3>
+            <p>نشهد أن الطالب/ <span id="cert-name" style="font-weight: bold; text-decoration: underline;"></span></p>
+            <p>قد اجتاز اختبار "سيدي العارف" في مادة علم نفس النمو</p>
+            <p>بدرجة: <span id="cert-grade"></span></p>
+            <p>بنسبة مئوية: <span id="cert-percent"></span></p>
+            <p style="margin-top: 30px; font-style: italic;">مع تحيات EL MANAHRY</p>
+        </div>
+        <button class="btn" style="margin-top: 20px;" onclick="location.reload()">إعادة الاختبار</button>
+    </div>
+</div>
+
+<div id="jumpModal" class="modal">
+    <div class="modal-content" id="modal-grid"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "من هو أول من حاول تصوير حياة الجنين في مراحل تطورها؟", a: ["إخناتون", "أرسطو", "أفلاطون", "جون لوك"], c: 0, e: "إخناتون في الحضارة المصرية القديمة كان من الأوائل الذين صوروا الجنين." },
+        { q: "من صاحب مقولة أن الطفل يولد وعقله 'صفحة بيضاء'؟", a: ["روسو", "جون لوك", "واتسون", "داروين"], c: 1, e: "جون لوك في القرن الـ17 هو صاحب نظرية الصفحة البيضاء." },
+        { q: "ما هي مدة مرحلة الحمل بالتركيب الزمني التقريبي؟", a: ["250 يوم", "280 يوم", "300 يوم", "200 يوم"], c: 1, e: "تمتد مرحلة الحمل لـ 9 أشهر تقريباً أي 280 يوماً." },
+        { q: "متى يلتحم اليافوخ (فتحة الرأس) تماماً؟", a: ["نهاية السنة الأولى", "نهاية السنة الثانية", "الشهر السادس", "الشهر العاشر"], c: 1, e: "يلتحم اليافوخ تماماً في نهاية السنة الثانية." },
+        { q: "من هو رائد دراسة النمو العقلي المعرفي؟", a: ["فرويد", "بياجيه", "إريكسون", "ديوي"], c: 1, e: "جان بياجيه هو رائد دراسة النمو العقلي المعرفي." },
+        { q: "وفقاً لواطسون، يولد الطفل بـ 3 انفعالات أساسية هي:", a: ["الحب، الضحك، الخوف", "الحب، الغضب، الخوف", "الكره، الغضب، القلق", "الغيرة، الحب، الخوف"], c: 1, e: "واطسون حددها بـ (الحب، الغضب، الخوف)." },
+        { q: "ما هو وزن الطفل تقريباً عند الميلاد؟", a: ["2 كجم", "3 كجم", "5 كجم", "4 كجم"], c: 1, e: "متوسط وزن الطفل عند الميلاد هو 3 كجم." },
+        { q: "في أي شهر يبدأ ظهور الأسنان عادةً؟", a: ["الرابع", "السادس", "الثامن", "العاشر"], c: 1, e: "يبدأ ظهور الأسنان في الشهر السادس." },
+        { q: "كم يبلغ طول البويضة المخصبة (الزيجوت)؟", a: ["1 ملليمتر", "0.5 ملليمتر", "0.1 ملليمتر", "2 ملليمتر"], c: 2, e: "طول الزيجوت هو 0.1 ملليمتر." },
+        { q: "من هو العالم الذي ركز على السنوات الخمس الأولى في تشكيل الشخصية؟", a: ["بياجيه", "فرويد", "واتسون", "روسو"], c: 1, e: "سيجموند فرويد ركز على أهمية السنوات الخمس الأولى." },
+        { q: "ما هي الفترة الحساسة عند ماريا مونتيسوري؟", a: ["1-3 سنوات", "2-6 سنوات", "4-8 سنوات", "من الولادة"], c: 1, e: "الفترة الحساسة هي بين 2 إلى 6 سنوات." },
+        { q: "ما هو عدد الخلايا عند الميلاد تقريباً؟", a: ["100 ألف مليون", "200 ألف مليون", "50 ألف مليون", "مليون خلية"], c: 1, e: "يصل عدد الخلايا إلى حوالي 200 ألف مليون خلية." },
+        { q: "أي عالم ألف كتاب 'إميل' ونادى بالحرية للطفل؟", a: ["جون لوك", "جان جاك روسو", "بستالوزي", "ديوي"], c: 1, e: "جان جاك روسو هو صاحب كتاب إميل في القرن الـ18." },
+        { q: "متى يضاعف الطفل وزن ميلاده؟", a: ["بعد شهرين", "بعد 4 أشهر", "بعد سنة", "بعد 6 أشهر"], c: 1, e: "يصل وزن الطفل لـ 6 كجم (ضعف الميلاد) بعد 4 أشهر." },
+        { q: "مرحلة الطفولة المبكرة تبدأ من سن:", a: ["سنة إلى 3", "2 إلى 6 سنوات", "6 إلى 12", "الولادة إلى سنتين"], c: 1, e: "تبدأ من نهاية السنة الثانية حتى 6 سنوات." },
+        { q: "من العالم الذي سجل نمو ابنه ووضع حجر أساس الدراسات الطولية؟", a: ["داروين", "تديمان", "أرسطو", "بياجيه"], c: 1, e: "تديمان في القرن الـ19 قام بعمل ملاحظات طولية على ابنه." },
+        { q: "في سن كم يستطيع الطفل القفز؟", a: ["سنتين", "3 سنوات", "5 سنوات", "سنة"], c: 1, e: "النمو الحركي في سن 3 سنوات يمكن الطفل من القفز." },
+        { q: "ما هي أخطر فترة لإصابة الأم بالحصبة الألمانية؟", a: ["آخر 3 شهور", "أول 3 شهور", "الشهر الخامس", "أثناء الولادة"], c: 1, e: "الشهور الثلاثة الأولى هي الفترة الحرجة لتأثير الحصبة الألمانية." },
+        { q: "ماذا يطلق على البويضة المخصبة؟", a: ["العلقة", "الزيجوت", "المضغة", "الفطيم"], c: 1, e: "الزيجوت هي البويضة المخصبة." },
+        { q: "تكتمل الأسنان اللبنية في الشهر رقم:", a: ["20", "30", "24", "12"], c: 1, e: "تكتمل الأسنان في الشهر الثلاثين (30)." },
+        { q: "من أكد على أهمية الفروق الفردية ودور الأسرة قديماً؟", a: ["أفلاطون", "أرسطو", "إخناتون", "سقراط"], c: 1, e: "أرسطو أكد على الفروق الفردية ودور الأسرة." },
+        { q: "طول الطفل في نهاية العامين يصل لـ:", a: ["70 سم", "85 سم", "100 سم", "60 سم"], c: 1, e: "يصبح طول الطفل حوالي 85 سم في نهاية العامين." },
+        { q: "مرحلة السؤال (حب الاستطلاع) تزداد في سن:", a: ["سنة", "3 - 4 سنوات", "6 سنوات", "10 سنوات"], c: 1, e: "تزداد مهارة الكلام والأسئلة بين 3 و 4 سنوات." },
+        { q: "مرحلة المهد والرضاعة تشمل:", a: ["أول سنة", "أول سنتين", "أول 5 سنوات", "أول 6 شهور"], c: 1, e: "تشمل العامين الأول والثاني." },
+        { q: "من هو مؤسس المدرسة السلوكية؟", a: ["فرويد", "واطسون", "بياجيه", "إريكسون"], c: 1, e: "واطسون هو مؤسس المدرسة السلوكية." },
+        { q: "متى تبدأ مرحلة 'العلقة' وتحديد الخصائص الوراثية؟", a: ["اليوم الأول", "اليوم 6 أو 7", "الشهر الثاني", "الأسبوع الرابع"], c: 1, e: "تبدأ في اليوم السادس أو السابع بعد الحمل." },
+        { q: "من اهتم بالنمو النفسي الاجتماعي وتطور الشخصية؟", a: ["فرويد", "إريك إريكسون", "جون ديوي", "مونتيسوري"], c: 1, e: "إريك إريكسون ركز على الجانب النفسي الاجتماعي." },
+        { q: "المرحلة الثالثة للجنين (الجنين الميتوسي) تبدأ من:", a: ["الأسبوع الثاني", "نهاية الشهر الثاني", "الشهر الخامس", "الميلاد"], c: 1, e: "من نهاية الشهر الثاني حتى الميلاد." },
+        { q: "من ركز على أهمية 'النشاط والعمل' والخبرة في التربية؟", a: ["بياجيه", "جون ديوي", "واتسون", "لوك"], c: 1, e: "جون ديوي ربط التربية بالخبرة والنشاط." },
+        { q: "كم يبلغ طول الطفل عند الميلاد؟", a: ["40 سم", "50 سم", "60 سم", "45 سم"], c: 1, e: "طول الطفل عند الميلاد حوالي 50 سم." },
+        { q: "علماء المسلمين أطلقوا اسم 'الدارج' على أي مرحلة؟", a: ["الجنين", "ما بعد الوليد", "الطفل الذي بدأ يمشي", "اليافع"], c: 2, e: "الدارج من الأسماء الدقيقة التي استخدمها علماء المسلمين." },
+        { q: "القرن الذي شهد ظهور دراسات داروين وبستالوزي هو:", a: ["الـ17", "الـ19", "الـ20", "الـ18"], c: 1, e: "القرن الـ19 ارتبط ببدء الدراسات العلمية المنظمة." },
+        { q: "متى تبدأ الأسنان اللبنية بالتساقط؟", a: ["السنة الثالثة", "السنة السادسة", "السنة العاشرة", "السنة الرابعة"], c: 1, e: "تبدأ بالتساقط حوالي السنة السادسة لتظهر الدائمة." },
+        { q: "تستقبل دور الحضانة الأطفال عادة من سن:", a: ["سنة واحدة", "3 - 6 سنوات", "2 - 4 سنوات", "5 - 7 سنوات"], c: 1, e: "دور الحضانة تستقبل الأطفال من 3 إلى 6 سنوات." },
+        { q: "المنهج الذي يدرس الحالات الفردية بعمق هو المنهج:", a: ["الوصفي", "الكلينيكي", "التجريبي", "التاريخي"], c: 1, e: "المنهج الكلينيكي هو أحد المناهج الرئيسية المذكورة." },
+        { q: "من هما العالمان اللذان ذكرا تفاصيل 'العلقة' عام 1990؟", a: ["بياجيه وفرويد", "أمال صادق وفؤاد أبو حطب", "لوك وروسو", "واتسون وديوي"], c: 1, e: "أمال صادق وفؤاد أبو حطب (1990)." },
+        { q: "ما هو وزن الزيجوت؟", a: ["1 جرام", "جزء من المليون من الجرام", "مليجرام", "نصف جرام"], c: 1, e: "وزنها ضئيل جداً يقدر بجزء من المليون من الجرام." },
+        { q: "الطفولة المتأخرة تنتهي عند:", a: ["6 سنوات", "النضج الجنسي", "10 سنوات", "18 سنة"], c: 1, e: "تستمر حتى النضج الجنسي (بداية المراهقة)." },
+        { q: "تحدث عن التكاثر ووضع مبادئ لنمو الطفل في اليونان القديمة:", a: ["أرسطو", "أفلاطون", "إخناتون", "سقراط"], c: 1, e: "أفلاطون تحدث عن التكاثر ومبادئ النمو." },
+        { q: "أي عامل يؤثر على الجنين عند عدم توافقه بين الأم والأب؟", a: ["السكر", "عامل الريزوس Rh", "الضغط", "الفيتامينات"], c: 1, e: "عامل الريزوس (Rh) وتوافقه أساسي لنمو الجنين." }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let userName = "";
+
+    function startQuiz() {
+        userName = document.getElementById('username').value;
+        if (!userName) { alert("من فضلك ادخل اسمك أولاً"); return; }
+        document.getElementById('login-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('welcome-msg').innerText = `يا هلا بك يا ${userName}.. السؤال ده سهل!`;
+        document.getElementById('progress-bar').innerText = `الأسئلة المتبقية: ${questions.length - currentIdx - 1}`;
+        document.getElementById('question-text').innerText = `${currentIdx + 1}. ${q.q}`;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+        
+        q.a.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(i);
+            if (userAnswers[currentIdx] !== null) {
+                btn.disabled = true;
+                if (i === q.c) btn.classList.add('correct');
+                if (i === userAnswers[currentIdx] && i !== q.c) btn.classList.add('wrong');
+            }
+            container.appendChild(btn);
+        });
+
+        const expDiv = document.getElementById('explanation');
+        if (userAnswers[currentIdx] !== null) {
+            expDiv.innerText = q.e;
+            expDiv.style.display = 'block';
+        } else {
+            expDiv.style.display = 'none';
+        }
+    }
+
+    function checkAnswer(idx) {
+        if (userAnswers[currentIdx] !== null) return;
+        userAnswers[currentIdx] = idx;
+        if (idx === questions[currentIdx].c) score += 2;
+        showQuestion();
+    }
+
+    function nextQuestion() {
+        if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIdx > 0) {
+            currentIdx--;
+            showQuestion();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percent = (score / (questions.length * 2)) * 100;
+        document.getElementById('final-stats').innerHTML = `<h3>درجتك النهائية: ${score} من ${questions.length * 2}</h3>`;
+        
+        document.getElementById('cert-name').innerText = userName;
+        document.getElementById('cert-grade').innerText = `${score} / ${questions.length * 2}`;
+        document.getElementById('cert-percent').innerText = percent + "%";
+    }
+
+    // Modal & Jump Logic
+    function openJumpModal() {
+        const modal = document.getElementById('jumpModal');
+        const grid = document.getElementById('modal-grid');
+        grid.innerHTML = "";
+        for (let i = 0; i < questions.length; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'btn';
+            btn.innerText = i + 1;
+            btn.style.background = userAnswers[i] !== null ? '#27ae60' : '#3498db';
+            btn.onclick = () => {
+                currentIdx = i;
+                showQuestion();
+                modal.style.display = 'none';
+            };
+            grid.appendChild(btn);
+        }
+        modal.style.display = 'block';
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('jumpModal')) {
+            document.getElementById('jumpModal').style.display = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
